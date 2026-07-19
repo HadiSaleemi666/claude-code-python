@@ -75,8 +75,8 @@ def main():
         print("Logs from your program will appear here!", file=sys.stderr)
 
         # TODO: Uncomment the following line to pass the first stage
-        if chat.choices[0].message.content is not None:
-            print(chat.choices[0].message.content)
+        # if chat.choices[0].message.content is not None:
+        #     print(chat.choices[0].message.content)
 
         for ch in response.tool_calls:
             args = json.loads(ch.function.arguments)

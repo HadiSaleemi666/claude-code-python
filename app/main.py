@@ -41,7 +41,29 @@ def main():
                 "required": ["file_path"]
                 }
             }
-            }]  
+            }, 
+            {
+            "type": "function",
+            "function": {
+                "name": "Write",
+                "description": "Write content to a file",
+                "parameters": {
+                "type": "object",
+                "required": ["file_path", "content"],
+                "properties": {
+                    "file_path": {
+                    "type": "string",
+                    "description": "The path of the file to write to"
+                    },
+                    "content": {
+                    "type": "string",
+                    "description": "The content to write to the file"
+                    }
+                }
+                }
+            }
+            }
+            ]  
         )
 
         if not chat.choices or len(chat.choices) == 0:
@@ -74,22 +96,24 @@ def main():
         # You can use print statements as follows for debugging, they'll be visible when running tests.
         print("Logs from your program will appear here!", file=sys.stderr)
 
-        # TODO: Uncomment the following line to pass the first stage
-        # if chat.choices[0].message.content is not None:
-        #     print(chat.choices[0].message.content)
-
         for ch in response.tool_calls:
             args = json.loads(ch.function.arguments)
             if ch.function.name == "Read":
                 with open(args["file_path"], "r") as fileObject:
                     line = fileObject.read()
-                    messages.append(
-                        {
-                        "role": "tool",
-                        "tool_call_id": ch.id,
-                        "content": line,
-                        }
-                    )
+            elif ch.function.name == "Write":
+                contentToWrite = args["content"]
+                with open(args["file_path"], "w") as fileObject:
+                    fileObject.write(contentToWrite)
+                    
+            messages.append(
+                {
+                "role": "tool",
+                "tool_call_id": ch.id,
+                "content": line,
+                }
+            )
+
                     
     
 

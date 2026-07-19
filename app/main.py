@@ -50,12 +50,11 @@ def main():
     # TODO: Uncomment the following line to pass the first stage
     print(chat.choices[0].message.content)
 
-    if chat.choices[0].message.tool_calls:
-        for ch in chat.choices[0].message.tool_calls:
-            args = json.loads(ch.function.arguments)
-            if ch.function.name == "Read":
-                with open(args["file_path"]) as fileObject:
-                    print(fileObject.read())
+    for ch in chat.choices[0].message.tool_calls or []:
+        args = json.loads(ch.function.arguments)
+        if ch.function.name == "Read":
+            with open(args["file_path"]) as fileObject:
+                print(fileObject.read())
     
 
 

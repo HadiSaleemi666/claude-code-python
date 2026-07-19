@@ -48,8 +48,28 @@ def main():
             raise RuntimeError("no choices in response")
         
         response = chat.choices[0].message
+        message_dict = {
+            "role": response.role,
+            "content": response.content,
+        }
         
         messages.append(response)
+        if hasattr(response, "tool_calls") and response.tool_calls:
+            message_dict["tool_calls"] =[
+                {
+                "id": tc.id,
+                    "type": tc.type,
+                    "function": {
+                        "name": tc.function.name,
+                        "arguments": tc.function.arguments,
+                    },
+                }
+                for tc in response.tool_calls
+            ] 
+        
+        if not message_dict.get("tool_calls"):
+            print(response.content)
+            break
 
         # You can use print statements as follows for debugging, they'll be visible when running tests.
         print("Logs from your program will appear here!", file=sys.stderr)
@@ -58,11 +78,19 @@ def main():
         if chat.choices[0].message.content is not None:
             print(chat.choices[0].message.content)
 
-        for ch in chat.choices[0].message.tool_calls or []:
+        for ch in response.tool_calls:
             args = json.loads(ch.function.arguments)
             if ch.function.name == "Read":
-                with open(args["file_path"]) as fileObject:
-                    print(fileObject.read())
+                with open(args["file_path"], "r") as fileObject:
+                    line = fileObject.read()
+                    messages.append(
+                        {
+                        "role": "tool",
+                        "tool_call_id": ch.id,
+                        "content": line,
+                        }
+                    )
+                    
     
 
 

@@ -16,46 +16,53 @@ def main():
 
     if not API_KEY:
         raise RuntimeError("OPENROUTER_API_KEY is not set")
-
     client = OpenAI(api_key=API_KEY, base_url=BASE_URL)
+    
+    messages=[{"role": "user", "content": args.p}]
+    
 
-    chat = client.chat.completions.create(
-        model="anthropic/claude-haiku-4.5",
-        messages=[{"role": "user", "content": args.p}],
-        tools=[{
-        "type": "function",
-        "function": {
-            "name": "Read",
-            "description": "Read and return the contents of a file",
-            "parameters": {
-            "type": "object",
-            "properties": {
-                "file_path": {
-                "type": "string",
-                "description": "The path to the file to read"
+    while True:
+        chat = client.chat.completions.create(
+            model="anthropic/claude-haiku-4.5",
+            messages=messages,
+            tools=[{
+            "type": "function",
+            "function": {
+                "name": "Read",
+                "description": "Read and return the contents of a file",
+                "parameters": {
+                "type": "object",
+                "properties": {
+                    "file_path": {
+                    "type": "string",
+                    "description": "The path to the file to read"
+                    }
+                },
+                "required": ["file_path"]
                 }
-            },
-            "required": ["file_path"]
             }
-        }
-        }]  
-    )
+            }]  
+        )
 
-    if not chat.choices or len(chat.choices) == 0:
-        raise RuntimeError("no choices in response")
+        if not chat.choices or len(chat.choices) == 0:
+            raise RuntimeError("no choices in response")
+        
+        response = chat.choices[0].message
+        
+        messages.append(response)
 
-    # You can use print statements as follows for debugging, they'll be visible when running tests.
-    print("Logs from your program will appear here!", file=sys.stderr)
+        # You can use print statements as follows for debugging, they'll be visible when running tests.
+        print("Logs from your program will appear here!", file=sys.stderr)
 
-    # TODO: Uncomment the following line to pass the first stage
-    if chat.choices[0].message.content is not None:
-        print(chat.choices[0].message.content)
+        # TODO: Uncomment the following line to pass the first stage
+        if chat.choices[0].message.content is not None:
+            print(chat.choices[0].message.content)
 
-    for ch in chat.choices[0].message.tool_calls or []:
-        args = json.loads(ch.function.arguments)
-        if ch.function.name == "Read":
-            with open(args["file_path"]) as fileObject:
-                print(fileObject.read())
+        for ch in chat.choices[0].message.tool_calls or []:
+            args = json.loads(ch.function.arguments)
+            if ch.function.name == "Read":
+                with open(args["file_path"]) as fileObject:
+                    print(fileObject.read())
     
 
 

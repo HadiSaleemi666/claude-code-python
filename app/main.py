@@ -111,9 +111,6 @@ def main():
             print(response.content)
             break
 
-        # You can use print statements as follows for debugging, they'll be visible when running tests.
-        print("Logs from your program will appear here!", file=sys.stderr)
-
         for ch in response.tool_calls:
             args = json.loads(ch.function.arguments)
             if ch.function.name == "Read":
@@ -130,6 +127,8 @@ def main():
                 command = [command]
                 subprocess.run(command, stdout=sys.stdout, stderr=sys.stderr)
                 content = command
+                # You can use print statements as follows for debugging, they'll be visible when running tests.
+                print(command, file=sys.stderr)
 
             messages.append(
                 {

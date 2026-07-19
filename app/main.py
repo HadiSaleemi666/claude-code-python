@@ -124,11 +124,8 @@ def main():
                 content = contentToWrite
             elif ch.function.name == "Bash":
                 command = args["command"]
-                command = [command]
-                subprocess.run(command, stdout=sys.stdout, stderr=sys.stderr)
-                content = command
-                # You can use print statements as follows for debugging, they'll be visible when running tests.
-                print(command, file=sys.stderr)
+                result = subprocess.run(command, shell=True, capture_output=True)
+                content = result
 
             messages.append(
                 {

@@ -49,6 +49,7 @@ def main():
 
     # TODO: Uncomment the following line to pass the first stage
     print(chat.choices[0].message.content)
+    print("Sorry")
 
     for ch in chat.choices[0].message.tool_calls or []:
         args = json.loads(ch.function.arguments)

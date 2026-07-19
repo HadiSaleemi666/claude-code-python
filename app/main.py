@@ -125,7 +125,7 @@ def main():
             elif ch.function.name == "Bash":
                 command = args["command"]
                 result = subprocess.run(command, shell=True, capture_output=True)
-                content = result
+                content = command
 
             messages.append(
                 {

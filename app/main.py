@@ -129,6 +129,7 @@ def main():
                 command = args["command"]
                 command = [command]
                 subprocess.run(command, stdout=sys.stdout, stderr=sys.stderr)
+                content = command
 
             messages.append(
                 {

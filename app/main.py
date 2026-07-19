@@ -2,6 +2,7 @@ import argparse
 import os
 import sys
 import json
+import subprocess
 
 from openai import OpenAI
 
@@ -62,6 +63,23 @@ def main():
                 }
                 }
             }
+            },
+            {
+            "type": "function",
+            "function": {
+                "name": "Bash",
+                "description": "Execute a shell command",
+                "parameters": {
+                "type": "object",
+                "required": ["command"],
+                "properties": {
+                    "command": {
+                    "type": "string",
+                    "description": "The command to execute"
+                    }
+                }
+                }
+            }
             }
             ]  
         )
@@ -101,16 +119,22 @@ def main():
             if ch.function.name == "Read":
                 with open(args["file_path"], "r") as fileObject:
                     line = fileObject.read()
+                content = line
             elif ch.function.name == "Write":
                 contentToWrite = args["content"]
                 with open(args["file_path"], "w") as fileObject:
                     fileObject.write(contentToWrite)
-                    
+                content = contentToWrite
+            elif ch.function.name == "Bash":
+                command = args["command"]
+                command = [command]
+                subprocess.run(command, stdout=sys.stdout, stderr=sys.stderr)
+
             messages.append(
                 {
                 "role": "tool",
                 "tool_call_id": ch.id,
-                "content": line,
+                "content": content,
                 }
             )
 
